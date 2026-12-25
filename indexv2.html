@@ -240,7 +240,6 @@
 
 <div class="wrap" id="app"></div>
 
-<!-- Abhaken Modal -->
 <div class="modal-bg" id="doneM"><div class="modal">
   <h3 style="margin-top:0">✅ Wartung abhaken</h3>
   <p id="doneName" style="font-weight:700"></p>
@@ -255,7 +254,6 @@
   </div>
 </div></div>
 
-<!-- Wartung Modal -->
 <div class="modal-bg" id="taskM"><div class="modal">
   <h3 id="taskMTitle" style="margin-top:0">Wartungsaufgabe</h3>
   <div class="fg"><label>Bezeichnung *</label><input type="text" id="tName"></div>
@@ -274,7 +272,6 @@
   </div>
 </div></div>
 
-<!-- Reparatur Modal -->
 <div class="modal-bg" id="repM"><div class="modal">
   <h3 id="repMTitle" style="margin-top:0">Reparatur</h3>
   <div class="fg"><label>Beschreibung *</label><input type="text" id="rTitle"></div>
@@ -290,7 +287,6 @@
   </div>
 </div></div>
 
-<!-- Stammdaten Modal -->
 <div class="modal-bg" id="trM"><div class="modal">
   <h3 style="margin-top:0">Schlepper bearbeiten</h3>
   <div class="fg"><label>Name *</label><input type="text" id="trName"></div>
@@ -305,6 +301,7 @@
   </div>
 </div></div>
 
-<!-- Backup Modal -->
 <div class="modal-bg" id="backupM"><div class="modal">
   <h3 style="margin-top:0">💾 Backup &amp; Handywechsel</h3>
+  <button class="btn btn-green btn-full" onclick="exportJson()">⬇️ Backup (.json) herunterladen</button>
+  <div class="fg">
