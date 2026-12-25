@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#3B7A2A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Deutz-Fahr Service &amp; Wartung</title>
+<style>
+  :root {
+    --deutz-green: #3B7A2A;
+    --deutz-dark: #255219;
+    --deutz-light: #E8F3E5;
+    --bg: #F2F4F2;
+    --card: #FFFFFF;
+    --text: #1A1F1A;
+    --muted: #5C665C;
+    --border: #D6DDD6;
+    --danger: #C62828;
+    --danger-bg: #FFEBEE;
+    --warn: #EF6C00;
+    --warn-bg: #FFF3E0;
+    --ok: #2E7D32;
+    --ok-bg: #E8F5E9;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding-bottom: 40px;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--deutz-green), var(--deutz-dark));
+    color: #fff;
+    padding: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .back-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .header-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+
+  .header-sub {
+    font-size: 0.78rem;
+    opacity: 0.88;
+  }
+
+  .icon-btn {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+
+  /* Overdue Alert Box on Home */
+  .overdue-box {
+    background: var(--danger-bg);
+    border: 2px solid var(--danger);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 18px;
+  }
+
+  .overdue-title {
+    color: var(--danger);
+    font-weight: 800;
+    font-size: 1rem;
+    margin: 0 0 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .overdue-item {
+    background: #fff;
+    border-left: 4px solid var(--danger);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .overdue-item:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Tractor Grid */
+  .tractor-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 560px) {
+    .tractor-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .tractor-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .tractor-card:active {
+    transform: scale(0.98);
+  }
+
+  .tractor-card.has-overdue {
+    border-color: var(--danger);
+  }
+
+  .tractor-svg-wrap {
+    background: var(--deutz-light);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .badge-pill {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 99px;
+  }
+
+  .badge-danger {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .badge-ok {
+    background: var(--ok);
+    color: #fff;
+  }
+
+  .tractor-name {
+    font-size: 1.12rem;
+    font-weight: 800;
+    margin: 0 0 4px 0;
+    color: var(--deutz-dark);
+  }
+
+  .tractor-meta {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .bh-display {
+    background: #F6F8F6;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Detail Header Card */
+  .detail-hero {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin-bottom: 14px;
+  }
+
+  .bh-update-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .bh-update-row input {
+    flex: 1;
+    font-size: 1.15rem;
+    font-weight: 700;
+    padding: 10px 12px;
+    border: 2px solid var(--deutz-green);
+    border-radius: 10px;
+    width: 100%;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    background: #E2E7E2;
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 10px 6px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    border-radius: 9px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: var(--card);
+    color: var(--deutz-dark);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: var(--deutz-green);
+    color: #fff;
+  }
+
+  .btn-primary:active {
+    background: var(--deutz-dark);
+  }
+
+  .btn-secondary {
+    background: #E8ECE8;
+    color: var(--text);
+  }
+
+  .btn-danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .btn-sm {
+    padding: 7px 10px;
+    font-size: 0.82rem;
+  }
+
+  .btn-block {
+    width: 100%;
+    margin-bottom: 12px;
+  }
+
+  /* Cards & Lists */
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    border-left: 5px solid var(--ok);
+  }
+
+  .card.status-overdue {
+    border-left-color: var(--danger);
+  }
+
+  .card.status-soon {
+    border-left-color: var(--warn);
+  }
+
+  .card.repair-card {
+    border-left-color: #455A64;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .card-title {
+    font-weight: 800;
+    font-size: 1.02rem;
+    margin: 0;
+  }
+
+  .status-tag {
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .tag-overdue { background: var(--danger-bg); color: var(--danger); }
+  .tag-soon { background: var(--warn-bg); color: var(--warn); }
+  .tag-ok { background: var(--ok-bg); color: var(--ok); }
+
+  .meta-line {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 4px 0;
+  }
+
+  .parts-box {
+    background: #F7F9F7;
+    border: 1px dashed #B8C4B8;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.84rem;
+    margin: 8px 0;
+    white-space: pre-line;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  @media (min-width: 560px) {
+    .modal-backdrop {
+      align-items: center;
+    }
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--card);
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 18px 18px 0 0;
+    padding: 18px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.25);
+  }
+
+  @media (min-width: 560px) {
+    .modal {
+      border-radius: 18px;
+    }
+  }
+
+  .modal h3 {
+    margin: 0 0 14px 0;
+    color: var(--deutz-dark);
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.96rem;
+    font-family: inherit;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .modal-footer .btn {
+    flex: 1;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted);
+    background: var(--card);
+    border-radius: 14px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1A1F1A;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    z-index: 300;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <button id="backBtn" class="back-btn" style="display:none;" onclick="goHome()">← Hof</button>
+    <div>
+      <div class="header-title" id="headerTitle">Deutz-Fahr Service</div>
+      <div class="header-sub" id="headerSub">Offline-Werkstattbuch</div>
+    </div>
+  </div>
+  <button class="icon-btn" onclick="openBackupModal()">💾 Backup</button>
+</header>
+
+<div class="container" id="app"></div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Modal: Wartung abhaken -->
+<div class="modal-backdrop" id="doneModal">
+  <div class="modal">
+    <h3>✅ Wartung abhaken</h3>
+    <p id="doneTaskTitle" style="font-weight:700; margin-top:0;"></p>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Erledigt bei BH</label>
+        <input type="number" id="doneBh" step="1">
+      </div>
+      <div class="form-group">
+        <label>Datum</label>
+        <input type="date" id="doneDate">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Notiz / Verwendete Teile (optional)</label>
+      <textarea id="doneNote" rows="2" placeholder="z. B. 15W-40 eingefüllt, Mann-Filter verbaut"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('doneModal')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="confirmDone()">Speichern &amp; Abhaken</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Wartungsaufgabe bearbeiten / neu -->
+<div class="modal-backdrop" id="taskModal">
+  <div class="modal">
+    <h3 id="taskModalTitle">Wartungsaufgabe</h3>
+    <div class="form-group">
+      <label>Bezeichnung der Wartung *</label>
+      <input type="text" id="taskName" placeholder="z. B. Motoröl &amp; Ölfilter wechseln">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Intervall Stunden (BH)</label>
+        <input type="number" id="taskIntBh" placeholder="z. B. 250 (leer = keins)">
+      </div>
+      <div class="form-group">
+        <label>Intervall Monate</label>
+        <input type="number" id="taskIntMonths" placeholder="z. B. 12 (leer = keins)">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Letzte Wartung bei BH</label>
+        <input type="number" id="taskLastBh" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Letzte Wartung Datum</label>
+        <input type="date" id="taskLastDate">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Ersatzteile, Teilenummern &amp; Füllmengen</label>
+      <textarea id="taskParts" rows="3" placeholder="z. B. Motorölfilter: Mann W 940/5&#10;Ölmenge: 8,5 Liter 15W-40"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('taskModal')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="saveTask()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Reparatur hinzufügen / bearbeiten -->
+<div class="modal-backdrop" id="repairModal">
+  <div class="modal">
+    <h3 id="repairModalTitle">Reparatur eintragen</h3>
+    <div class="form-group">
+      <label>Was wurde repariert? *</label>
+      <input type="text" id="repTitle" placeholder="z. B. Hydraulikschlauch Frontlader erneuert">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Datum</label>
+        <input type="date" id="repDate">
+      </div>
+      <div class="form-group">
+        <label>Betriebsstunden (BH)</label>
+        <input type="number" id="repBh">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Kosten in € (optional)</label>
+      <input type="number" id="repCost" step="0.01" placeholder="z. B. 145.50">
+    </div>
+    <div class="form-group">
+      <label>Ersatzteile / Teilenummern / Details</label>
+      <textarea id="repNotes" rows="3" placeholder="Verbaute Teile, Nummern, Werkstatt-Notizen..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('repairModal')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="saveRepair()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Schlepper Stammdaten bearbeiten -->
+<div class="modal-backdrop" id="tractorModal">
+  <div class="modal">
+    <h3>Schlepper-Stammdaten bearbeiten</h3>
+    <div class="form-group">
+      <label>Modellbezeichnung *</label>
+      <input type="text" id="trName">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Baujahr</label>
+        <input type="number" id="trYear">
+      </div>
+      <div class="form-group">
+        <label>Aktuelle Betriebsstunden</label>
+        <input type="number" id="trBh">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Fahrgestell-Nr. / Kennzeichen / Notizen</label>
+      <textarea id="trNotes" rows="3" placeholder="FIN, Kennzeichen, Reifengrößen, Besonderheiten..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('tractorModal')">Abbrechen</button>
+      <button class="btn btn-primary" onclick="saveTractorMeta()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Backup Export / Import -->
+<div class="modal-backdrop" id="backupModal">
+  <div class="modal">
+    <h3>💾 Datensicherung &amp; Handywechsel</h3>
+    <p style="font-size:0.88rem; color:var(--muted); margin-top:0;">
+      Alle Daten sind offline in deinem Firefox-Speicher gesichert. Exportiere regelmäßig eine Backup-Datei, um sie beim Handywechsel einzuspielen.
+    </p>
+    <button class="btn btn-primary btn-block" onclick="exportBackup()">⬇️ Backup-Datei (.json) herunterladen</button>
+    <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+    <div class="form-group">
+      <label>Backup-Datei wiederherstellen (.json)</label>
+      <input type="file" id="importFile" accept=".json,application/json">
+    </div>
+    <button class="btn btn-secondary btn-block" onclick="importBackup()">⬆️ Ausgewähltes Backup laden</button>
+    <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+    <button class="btn btn-danger btn-block btn-sm" onclick="resetDemoData()">⚠️ Auf Werkszustand (Startdaten) zurücksetzen</button>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('backupModal')">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'deutz_service_app_v1';
+
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function monthsAgoStr(months) {
+  const d = new Date();
+  d.setMonth(d.getMonth() - months);
+  return d.toISOString().split('T')[0];
+}
+
+const DEFAULT_DATA = {
+  tractors: [
+    {
+      id: 'k410',
+      name: 'Deutz-Fahr Agrotron K410',
+      year: 2013,
+      bh: 1800,
+      type: 'modern',
+      notes: 'Stufenlos / Lastschaltung, wassergekühlter Deutz-Motor',
+      tasks: [
+        {
+          id: 'k410_t1',
+          name: 'Motoröl & Ölfilter wechseln',
+          intervalBh: 500,
+          intervalMonths: 12,
+          lastBh: 1450,
+          lastDate: monthsAgoStr(13),
+          parts: 'Motoröl: 15W-40 / 10W-40 (ca. 11 L)
+Ölfilter: Mann W 950/26 (Deutz 0118 3574)'
+        },
+        {
+          id: 'k410_t2',
+          name: 'Kraftstofffilter & Vorfilter',
+          intervalBh: 500,
+          intervalMonths: 12,
+          lastBh: 1450,
+          lastDate: monthsAgoStr(8),
+          parts: 'Hauptfilter: Mann WK 940/20
+Vorfilter: Mann WK 842/23 x'
+        },
+        {
+          id: 'k410_t3',
+          name: 'Getriebe- & Hydraulikölfilter',
+          intervalBh: 1000,
+          intervalMonths: 24,
+          lastBh: 1000,
+          lastDate: monthsAgoStr(18),
+          parts: 'Hydraulikfilter: Mann WD 13 145
+Öl: UTTO 10W-30'
+        },
+        {
+          id: 'k410_t4',
+          name: 'Hauptuntersuchung (TÜV)',
+          intervalBh: null,
+          intervalMonths: 24,
+          lastBh: 1500,
+          lastDate: monthsAgoStr(20),
+          parts: 'HU-Prüfung, Beleuchtung & Bremsen prüfen'
+        }
+      ],
+      repairs: [],
+      history: []
+    },
+    {
+      id: 'x407',
+      name: 'Deutz-Fahr AgroXtra 4.07',
+      year: 1995,
+      bh: 4000,
+      type: 'xtra',
+      notes: 'Freisichthaube, luftgekühlter F4L913 Motor',
+      tasks: [
+        {
+          id: 'x407_t1',
+          name: 'Motoröl & Ölfilter wechseln',
+          intervalBh: 250,
+          intervalMonths: 12,
+          lastBh: 3820,
+          lastDate: monthsAgoStr(11),
+          parts: 'Motoröl: 15W-40 (ca. 10,5 L)
+Ölfilter: Mann W 940/5'
+        },
+        {
+          id: 'x407_t2',
+          name: 'Kühlrippen & Gebläse reinigen',
+          intervalBh: 250,
+          intervalMonths: 12,
+          lastBh: 3700,
+          lastDate: monthsAgoStr(14),
+          parts: 'Luftleitblech öffnen, Kühlrippen ausblasen, Keilriemen prüfen'
+        },
+        {
+          id: 'x407_t3',
+          name: 'Vorderachse & Schmiernippel abschmieren',
+          intervalBh: 50,
+          intervalMonths: 6,
+          lastBh: 3960,
+          lastDate: monthsAgoStr(4),
+          parts: 'Mehrzweckfett EP2 (Mittelachsbolzen, Achsschenkel, Hubstreben)'
+        },
+        {
+          id: 'x407_t4',
+          name: 'Hauptuntersuchung (TÜV)',
+          intervalBh: null,
+          intervalMonths: 24,
+          lastBh: 3750,
+          lastDate: monthsAgoStr(15),
+          parts: 'HU-Prüfung'
+        }
+      ],
+      repairs: [],
+      history: []
+    },
+    {
+      id: 'dx310',
+      name: 'Deutz-Fahr DX 3.10 Hinterrad',
+      year: 1988,
+      bh: 8000,
+      type: 'dx',
+      notes: 'Hinterradmaschine, luftgekühlter F3L912 Motor, StarCab',
+      tasks: [
+        {
+          id: 'dx310_t1',
+          name: 'Motoröl & Ölfilter wechseln',
+          intervalBh: 250,
+          intervalMonths: 12,
+          lastBh: 7800,
+          lastDate: monthsAgoStr(13),
+          parts: 'Motoröl: 15W-40 (ca. 8,5 L)
+Ölfilter: Mann W 940/5'
+        },
+        {
+          id: 'dx310_t2',
+          name: 'Ölbadluftfilter reinigen & Öl neu',
+          intervalBh: 250,
+          intervalMonths: 12,
+          lastBh: 7800,
+          lastDate: monthsAgoStr(10),
+          parts: 'Ca. 0,7 L Motoröl 15W-40 bis Markierung'
+        },
+        {
+          id: 'dx310_t3',
+          name: 'Vorderachse & Achsschenkel abschmieren',
+          intervalBh: 50,
+          intervalMonths: 6,
+          lastBh: 7970,
+          lastDate: monthsAgoStr(3),
+          parts: 'Mehrzweckfett EP2'
+        },
+        {
+          id: 'dx310_t4',
+          name: 'Hauptuntersuchung (TÜV)',
+          intervalBh: null,
+          intervalMonths: 24,
+          lastBh: 7850,
+          lastDate: monthsAgoStr(10),
+          parts: 'HU-Prüfung'
+        }
+      ],
+      repairs: [],
+      history: []
+    }
+  ]
+};
+
+let state = loadData();
+let currentTractorId = null;
+let currentTab = 'tasks'; // 'tasks' | 'repairs' | 'history'
+let activeDoneContext = null;
+let editingTaskId = null;
+let editingRepairId = null;
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function addMonths(dateStr, months) {
+  const d = new Date(dateStr + 'T12:00:00');
+  d.setMonth(d.getMonth() + Number(months));
+  return d.toISOString().split('T')[0];
+}
+
+function formatDateDE(dateStr) {
+  if (!dateStr) return '-';
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return dateStr;
+  return `${parts[2]}.${parts[1]}.${parts[0]}`;
+}
+
+function evaluateTask(task, currentBh) {
+  const today = todayStr();
+  let nextBh = null;
+  let remBh = null;
+  let nextDate = null;
+  let remDays = null;
+
+  if (task.intervalBh && Number(task.intervalBh) > 0) {
+    nextBh = Number(task.lastBh || 0) + Number(task.intervalBh);
+    remBh = nextBh - Number(currentBh);
+  }
+
+  if (task.intervalMonths && Number(task.intervalMonths) > 0 && task.lastDate) {
+    nextDate = addMonths(task.lastDate, task.intervalMonths);
+    const diffMs = new Date(nextDate + 'T12:00:00') - new Date(today + 'T12:00:00');
+    remDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+  }
+
+  let status = 'ok'; // 'overdue' | 'soon' | 'ok'
+  let urgencyScore = 999999;
+
+  const bhOverdue = remBh !== null && remBh <= 0;
+  const dateOverdue = remDays !== null && remDays < 0;
+
+  const bhSoon = remBh !== null && remBh > 0 && remBh <= 30;
+  const dateSoon = remDays !== null && remDays >= 0 && remDays <= 30;
+
+  if (bhOverdue || dateOverdue) {
+    status = 'overdue';
+    const bhScore = remBh !== null ? remBh : 9999;
+    const dayScore = remDays !== null ? remDays : 9999;
+    urgencyScore = Math.min(bhScore, dayScore);
+  } else if (bhSoon || dateSoon) {
+    status = 'soon';
+    const bhScore = remBh !== null ? remBh : 9999;
+    const dayScore = remDays !== null ? remDays : 9999;
+    urgencyScore = Math.min(bhScore, dayScore);
+  } else {
+    const bhScore = remBh !== null ? remBh : 99999;
+    const dayScore = remDays !== null ? remDays : 99999;
+    urgencyScore = Math.min(bhScore, dayScore);
+  }
+
+  return { status, nextBh, remBh, nextDate, remDays, urgencyScore };
+}
+
+function getTractorSvg(type) {
+  if (type === 'modern') {
+    return `<svg viewBox="0 0 160 95" width="135" height="80">
+      <rect x="65" y="14" width="54" height="36" rx="6" fill="#255219"/>
+      <rect x="71" y="19" width="42" height="24" rx="3" fill="#B9E2F5"/>
+      <path d="M22 44 L65 34 L65 56 L22 56 Z" fill="#3B7A2A"/>
+      <rect x="20" y="54" width="102" height="10" rx="3" fill="#1F241F"/>
+      <rect x="52" y="24" width="5" height="22" fill="#222"/>
+      <circle cx="105" cy="64" r="24" fill="#222"/>
+      <circle cx="105" cy="64" r="12" fill="#D9E0D9"/>
+      <circle cx="38" cy="70" r="17" fill="#222"/>
+      <circle cx="38" cy="70" r="8" fill="#D9E0D9"/>
+    </svg>`;
+  } else if (type === 'xtra') {
+    return `<svg viewBox="0 0 160 95" width="135" height="80">
+      <rect x="68" y="14" width="50" height="38" rx="4" fill="#255219"/>
+      <rect x="74" y="19" width="38" height="26" rx="2" fill="#B9E2F5"/>
+      <path d="M20 49 L68 41 L68 58 L20 58 Z" fill="#3B7A2A"/>
+      <rect x="20" y="56" width="100" height="9" rx="2" fill="#1F241F"/>
+      <rect x="54" y="25" width="4" height="20" fill="#222"/>
+      <circle cx="104" cy="64" r="24" fill="#222"/>
+      <circle cx="104" cy="64" r="12" fill="#D9E0D9"/>
+      <circle cx="36" cy="71" r="16" fill="#222"/>
+      <circle cx="36" cy="71" r="8" fill="#D9E0D9"/>
+    </svg>`;
+  } else {
+    return `<svg viewBox="0 0 160 95" width="135" height="80">
+      <rect x="70" y="16" width="46" height="36" rx="3" fill="#255219"/>
+      <rect x="75" y="21" width="36" height="24" rx="2" fill="#B9E2F5"/>
+      <rect x="22" y="38" width="48" height="19" rx="3" fill="#3B7A2A"/>
+      <rect x="22" y="55" width="96" height="8" fill="#1F241F"/>
+      <rect x="50" y="20" width="4" height="18" fill="#222"/>
+      <circle cx="102" cy="64" r="24" fill="#222"/>
+      <circle cx="102" cy="64" r="12" fill="#D9E0D9"/>
+      <circle cx="34" cy="75" r="12" fill="#222"/>
+      <circle cx="34" cy="75" r="5" fill="#D9E0D9"/>
+    </svg>`;
+  }
+}
+
+function render() {
+  const app = document.getElementById('app');
+  const backBtn = document.getElementById('backBtn');
+  const headerTitle = document.getElementById('headerTitle');
+  const headerSub = document.getElementById('headerSub');
+
+  if (!currentTractorId) {
+    backBtn.style.display = 'none';
+    headerTitle.textContent = 'Deutz-Fahr Service';
+    headerSub.textContent = 'Offline-Werkstattbuch';
+    renderHome(app);
+  } else {
+    const tr = state.tractors.find(t => t.id === currentTractorId);
+    if (!tr) {
+      currentTractorId = null;
+      render();
+      return;
+    }
+    backBtn.style.display = 'inline-block';
+    headerTitle.textContent = tr.name.replace('Deutz-Fahr ', '');
+    headerSub.textContent = `Baujahr ${tr.year} • ${tr.bh} BH`;
+    renderTractorDetail(app, tr);
+  }
+}
+
+function renderHome(container) {
+  let allOverdue = [];
+  state.tractors.forEach(tr => {
+    tr.tasks.forEach(task => {
+      const ev = evaluateTask(task, tr.bh);
+      if (ev.status === 'overdue') {
+        allOverdue.push({ tractor: tr, task, ev });
+      }
+    });
+  });
+
+  allOverdue.sort((a, b) => a.ev.urgencyScore - b.ev.urgencyScore);
+  const top3Overdue = allOverdue.slice(0, 3);
+
+  let html = '';
+
+  if (top3Overdue.length > 0) {
+    html += `<div class="overdue-box">
+      <div class="overdue-title">⚠️ Überfällige Wartungen (${allOverdue.length})</div>`;
+    top3Overdue.forEach(item => {
+      let reason = [];
+      if (item.ev.remBh !== null && item.ev.remBh <= 0) {
+        reason.push(`${Math.abs(item.ev.remBh)} BH überfällig`);
+      }
+      if (item.ev.remDays !== null && item.ev.remDays < 0) {
+        reason.push(`${Math.abs(item.ev.remDays)} Tage überfällig`);
+      }
+      html += `<div class="overdue-item" onclick="openTractor('${item.tractor.id}')">
+        <div>
+          <div style="font-weight:800; font-size:0.95rem;">${item.task.name}</div>
+          <div style="font-size:0.82rem; color:var(--muted);">${item.tractor.name} • ${reason.join(' / ')}</div>
+        </div>
+        <span style="font-weight:800; color:var(--danger);">→</span>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<div class="tractor-grid">`;
+  state.tractors.forEach(tr => {
+    const overdueCount = tr.tasks.filter(t => evaluateTask(t, tr.bh).status === 'overdue').length;
+    html += `<div class="tractor-card ${overdueCount > 0 ? 'has-overdue' : ''}" onclick="openTractor('${tr.id}')">
+      <div>
+        <div class="tractor-svg-wrap">
+          ${overdueCount > 0
+            ? `<span class="badge-pill badge-danger">${overdueCount} fällig</span>`
+            : `<span class="badge-pill badge-ok">OK</span>`}
+          ${getTractorSvg(tr.type)}
+        </div>
+        <h2 class="tractor-name">${tr.name}</h2>
+        <div class="tractor-meta">Baujahr ${tr.year}</div>
+      </div>
+      <div class="bh-display">
+        <span style="font-size:0.82rem; color:var(--muted); font-weight:600;">Stand:</span>
+        <span>${tr.bh} BH</span>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  container.innerHTML = html;
+}
+
+function renderTractorDetail(container, tr) {
+  let html = `
+    <div class="detail-hero">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <h2 style="margin:0 0 4px 0; font-size:1.2rem; color:var(--deutz-dark);">${tr.name}</h2>
+          <div style="font-size:0.86rem; color:var(--muted);">Baujahr ${tr.year}${tr.notes ? ' • ' + tr.notes : ''}</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="openTractorModal()">✏️ Daten</button>
+      </div>
+      <div class="bh-update-row">
+        <input type="number" id="bhInput" value="${tr.bh}" step="1">
+        <button class="btn btn-primary" onclick="updateBh()">BH speichern</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn ${currentTab === 'tasks' ? 'active' : ''}" onclick="switchTab('tasks')">🔧 Wartung (${tr.tasks.length})</button>
+      <button class="tab-btn ${currentTab === 'repairs' ? 'active' : ''}" onclick="switchTab('repairs')">🛠️ Reparaturen (${tr.repairs.length})</button>
+      <button class="tab-btn ${currentTab === 'history' ? 'active' : ''}" onclick="switchTab('history')">📜 Historie (${tr.history.length})</button>
+    </div>
+  `;
+
+  if (currentTab === 'tasks') {
+    html += `<button class="btn btn-primary btn-block" onclick="openTaskModal(null)">+ Neue Wartungsaufgabe anlegen</button>`;
+    if (tr.tasks.length === 0) {
+      html += `<div class="empty-state">Noch keine Wartungsaufgaben hinterlegt.</div>`;
+    } else {
+      const sorted = [...tr.tasks].sort((a, b) => evaluateTask(a, tr.bh).urgencyScore - evaluateTask(b, tr.bh).urgencyScore);
+      sorted.forEach(task => {
+        const ev = evaluateTask(task, tr.bh);
+        let statusLabel = 'OK';
+        let tagClass = 'tag-ok';
+        if (ev.status === 'overdue') { statusLabel = 'ÜBERFÄLLIG'; tagClass = 'tag-overdue'; }
+        else if (ev.status === 'soon') { statusLabel = 'BALD FÄLLIG'; tagClass = 'tag-soon'; }
+
+        let dueLines = [];
+        if (ev.nextBh !== null) {
+          const diffText = ev.remBh <= 0 ? `seit ${Math.abs(ev.remBh)} BH überfällig` : `in ${ev.remBh} BH`;
+          dueLines.push(`Stunden: bei <b>${ev.nextBh} BH</b> (${diffText})`);
+        }
+        if (ev.nextDate !== null) {
+          const diffText = ev.remDays < 0 ? `seit ${Math.abs(ev.remDays)} Tagen überfällig` : `in ${ev.remDays} Tagen`;
+          dueLines.push(`Termin: <b>${formatDateDE(ev.nextDate)}</b> (${diffText})`);
+        }
+
+        html += `<div class="card status-${ev.status}">
+          <div class="card-header">
+            <h3 class="card-title">${task.name}</h3>
+            <span class="status-tag ${tagClass}">${statusLabel}</span>
+          </div>
+          <div class="meta-line">${dueLines.join('<br>')}</div>
+          <div class="meta-line" style="font-size:0.78rem;">Zuletzt: ${formatDateDE(task.lastDate)} bei ${task.lastBh || 0} BH</div>
+          ${task.parts ? `<div class="parts-box">${escapeHtml(task.parts)}</div>` : ''}
+          <div class="card-actions">
+            <button class="btn btn-primary btn-sm" onclick="openDoneModal('${task.id}')">✅ Abhaken</button>
+            <button class="btn btn-secondary btn-sm" onclick="openTaskModal('${task.id}')">✏️ Bearbeiten</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteTask('${task.id}')">🗑️</button>
+          </div>
+        </div>`;
+      });
+    }
+  } else if (currentTab === 'repairs') {
+    const totalCost = tr.repairs.reduce((sum, r) => sum + (Number(r.cost) || 0), 0);
+    html += `<button class="btn btn-primary btn-block" onclick="openRepairModal(null)">+ Reparatur eintragen</button>`;
+    if (tr.repairs.length > 0) {
+      html += `<div style="text-align:right; font-size:0.85rem; font-weight:700; color:var(--muted); margin-bottom:10px;">
+        Gesamtkosten Reparaturen: ${totalCost.toFixed(2).replace('.', ',')} €
+      </div>`;
+    }
+    if (tr.repairs.length === 0) {
+      html += `<div class="empty-state">Noch keine Reparaturen eingetragen.</div>`;
+    } else {
+      const sortedRep = [...tr.repairs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      sortedRep.forEach(rep => {
+        html += `<div class="card repair-card">
+          <div class="card-header">
+            <h3 class="card-title">${escapeHtml(rep.title)}</h3>
+            ${rep.cost ? `<span class="status-tag" style="background:#ECEFF1; color:#263238;">${Number(rep.cost).toFixed(2).replace('.', ',')} €</span>` : ''}
+          </div>
+          <div class="meta-line">Datum: <b>${formatDateDE(rep.date)}</b> • Stand: <b>${rep.bh || '-'} BH</b></div>
+          ${rep.notes ? `<div class="parts-box">${escapeHtml(rep.notes)}</div>` : ''}
+          <div class="card-actions">
+            <button class="btn btn-secondary btn-sm" onclick="openRepairModal('${rep.id}')">✏️ Bearbeiten</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteRepair('${rep.id}')">🗑️</button>
+          </div>
+        </div>`;
+      });
+    }
+  } else if (currentTab === 'history') {
+    if (tr.history.length === 0) {
+      html += `<div class="empty-state">Noch keine abgehakten Wartungen in der Historie.</div>`;
+    } else {
+      const sortedHist = [...tr.history].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      sortedHist.forEach(h => {
+        html += `<div class="card">
+          <div class="card-header">
+            <h3 class="card-title">✅ ${escapeHtml(h.taskName)}</h3>
+            <span style="font-size:0.8rem; color:var(--muted);">${formatDateDE(h.date)}</span>
+          </div>
+          <div class="meta-line">Durchgeführt bei <b>${h.bh} BH</b></div>
+          ${h.note ? `<div class="parts-box">${escapeHtml(h.note)}</div>` : ''}
+        </div>`;
+      });
+    }
+  }
+
+  container.innerHTML = html;
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function openTractor(id) {
+  currentTractorId = id;
+  currentTab = 'tasks';
+  render();
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  currentTractorId = null;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  render();
+}
+
+function updateBh() {
+  const tr = state.tractors.find(t => t.id === currentTractorId);
+  const val = Number(document.getElementById('bhInput').value);
+  if (!tr || isNaN(val) || val < 0) return;
+  tr.bh = val;
+  saveData();
+  render();
+  showToast('Betriebsstunden aktualisiert!');
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function openDoneModal(taskId) {
+  const tr = state.tractors.find(t => t.id === currentTractorId);
+  const task = tr.tasks.find(t => t.id === taskId);
+  activeDoneContext = { tractorId: tr.id, taskId: task.id };
+  document.getElementById('doneTaskTitle').textContent = task.name;
+  document.getElementById('doneBh').value = tr.bh;
+  document.getElementById('doneDate').value = todayStr();
+  document.getElementById('doneNote').value = '';
+  openModal('doneModal');
+}
+
+function confirmDone() {
+  if (!activeDoneContext) return;
+  const tr = state.tractors.find(t => t.id === activeDoneContext.tractorId);
+  const task = tr.tasks.find(t => t.id === activeDoneContext.taskId);
+  const bhVal = Number(document.getElementById('doneBh').value);
+  const dateVal = document.getElementById('doneDate').value || todayStr();
+  const noteVal = document.getElementById('doneNote').value.trim();
+
+  if (bhVal > tr.bh) tr.bh = bhVal;
+  task.lastBh = bhVal;
+  task.lastDate = dateVal;
+
+  tr.history.unshift({
+    id: 'h_' + Date.now(),
+    taskName: task.name,
+    bh: bhVal,
+    date: dateVal,
+    note: noteVal
+  });
+
+  saveData();
+  closeModal('doneModal');
+  render();
+  showToast('Wartung abgehakt & neu berechnet!');
+}
+
+function openTaskModal(taskId) {
+  const tr = state.tractors.find(t => t.id === currentTractorId);
+  editingTaskId = taskId;
+  if (taskId) {
+    const t = tr.tasks.find(x => x.id === taskId);
+    document.getElementById('taskModalTitle').textContent = 'Wartung bearbeiten';
+    document.getElementById('taskName').value = t.name;
+    document.getElementById('taskIntBh').value = t.intervalBh || '';
+    document.getElementById('taskIntMonths').value = t.intervalMonths || '';
+    document.getElementById('taskLastBh').value = t.lastBh ?? tr.bh;
+    document.getElementById('taskLastDate').value = t.lastDate || todayStr();
+    document.getElementById('taskParts').value = t.parts || '';
+  } else {
+    document.getElementById('taskModalTitle').textContent = 'Neue Wartung anlegen';
+    document.getElementById('taskName').value = '';
+    document.getElementById('taskIntBh').value = '250';
+    document.getElementById('taskIntMonths').value = '12';
+    document.getElementById('taskLastBh').value = tr.bh;
+    document.getElementById('taskLastDate').value = todayStr();
+    document.getElementById('taskParts').value = '';
+  }
+  openModal('taskModal');
+}
+
+function saveTask() {
+  const tr = state.tractors.find(t => t.id === currentTractorId);
+  const name = document.getElementById('taskName').value.trim();
+  if (!name) {
+    alert('Bitte eine Bezeichnung eingeben.');
+    return;
+  }
+  const intBhRaw = document.getElementById('taskIntBh').value;
+  const intMonthsRaw = document.getElementById('taskIntMonths').value;
+  const lastBh = Number(document.getElementById('taskLastBh').value) || 0;
+  const lastDate = document.getElementById('taskLastDate').value || todayStr();
+  const parts = document.getElementById('taskParts').value.trim();
+
+  const payload = {
+    name,
+    intervalBh: intBhRaw ? Number(intBhRaw) : null,
+    intervalMonths: intMonthsRaw ? Number(intMonthsRaw) : null,
+    lastBh,
+    lastDate,
+    parts
+  };
+
+  if (editingTaskId) {
+    const idx = tr.tasks.findIndex(x => x.id === editingTaskId);
+    if (idx !== -1) tr.tasks[idx] = { ...tr.tasks[idx], ...payload };
+  } else {
+    tr.tasks.push({ id: 't_' + Date.now(), ...payload });
+  }
+
+  saveData();
+  closeModal('taskModal');
+  render();
+  showToast('Wartungsaufgabe gespeichert!');
+}
+
+function deleteTask(taskId) {
+  if (!confirm('Diese Wartungsaufgabe wirklich löschen?')) return;
+  const tr = state.tractors.find(t => t.id === currentTractorId);
+  tr.tasks = tr.tasks.filter(t => t.id !== taskId);
+  saveData();
+  render();
+  showToast('Wartung gelöscht.');
+}
+
+function openRepairModal(repId) {
+  const tr = state.tractors.find(t => t.id === currentTractorId);
+  editingRepairId = repId;
+  if (repId) {
+    const r = tr.repairs.find(x => x.id === repId);
+    document.getElementById('repairModalTitle').textContent = 'Reparatur bearbeiten';
+    document.getElementById('repTitle').value = r.title;
+    document.getElementById('repDate').value = r.date || todayStr();
+    document.getElementById('repBh').value = r.bh ?? tr.bh;
+    document.getElementById('repCost').value = r.cost || '';
+    document.getElementById('repNotes').value = r.notes || '';
+  } else {
+    document.getElementById('repairModalTitle').textContent = 'Reparatur eintragen';
+    document.getElementById('repTitle').value = '';
+    document.getElementById('repDate').value = todayStr();
+    document.getElementById('repBh').value = tr.bh;
+    document.getElementById('repCost').value = '';
+    document.getElementById('repNotes').value = '';
+  }
+  openModal('repairModal');
+}
+
+function saveRepair() {
+  const tr = state.tractors.find(t => t.id === currentTractorId);
+  const title = document.getElementById('repTitle').value.trim();
+  if (!title) {
+    alert('Bitte beschreiben, was repariert wurde.');
+    return;
+  }
+  const payload = {
+    title,
+    date: document.getElementById('repDate').value || todayStr(),
+    bh: Number(document.getElementById('repBh').value) || tr.bh,
+    cost: document.getElementById('repCost').value ? Number(document.getElementById('repCost').value) : null,
+    notes: document.getElementById('repNotes').value.trim()
+  };
+
+  if (editingRepairId) {
+    const idx = tr.repairs.findIndex(x => x.id === editingRepairId);
+    if (idx !== -1) tr.repairs[idx] = { ...tr.repairs[idx], ...payload };
+  } else {
+    tr.repairs.unshift({ id: 'r_' + Date.now(), ...payload });
+  }
+
+  saveData();
+  closeModal('repairModal');
+  render();
+  showToast('Reparatur gespeichert!');
+}
+
+function deleteRepair(repId) {
+  if (!confirm('Diesen Reparatur-Eintrag löschen?')) return;
+  const tr = state.tractors.find(t => t.id === currentTractorId);
+  tr.repairs = tr.repairs.filter(r => r.id !== repId);
+  saveData();
+  render();
+  showToast('Eintrag gelöscht.');
+}
+
+function openTractorModal() {
+  const tr = state.tractors.find(t => t.id === currentTractorId);
+  document.getElementById('trName').value = tr.name;
+  document.getElementById('trYear').value = tr.year;
+  document.getElementById('trBh').value = tr.bh;
+  document.getElementById('trNotes').value = tr.notes || '';
+  openModal('tractorModal');
+}
+
+function saveTractorMeta() {
+  const tr = state.tractors.find(t => t.id === currentTractorId);
+  const name = document.getElementById('trName').value.trim();
+  if (!name) return;
+  tr.name = name;
+  tr.year = Number(document.getElementById('trYear').value) || tr.year;
+  tr.bh = Number(document.getElementById('trBh').value) || tr.bh;
+  tr.notes = document.getElementById('trNotes').value.trim();
+  saveData();
+  closeModal('tractorModal');
+  render();
+  showToast('Stammdaten aktualisiert!');
+}
+
+function openBackupModal() {
+  openModal('backupModal');
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `deutz-service-backup-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Backup heruntergeladen!');
+}
+
+function importBackup() {
+  const fileInput = document.getElementById('importFile');
+  const file = fileInput.files[0];
+  if (!file) {
+    alert('Bitte zuerst eine .json Backup-Datei auswählen.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed || !Array.isArray(parsed.tractors)) {
+        throw new Error('Ungültiges Format');
+      }
+      state = parsed;
+      saveData();
+      closeModal('backupModal');
+      goHome();
+      showToast('Backup erfolgreich wiederhergestellt!');
+    } catch (err) {
+      alert('Fehler beim Laden der Backup-Datei: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetDemoData() {
+  if (!confirm('Wirklich alle eigenen Änderungen überschreiben und auf die Startdaten zurücksetzen?')) return;
+  state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  saveData();
+  closeModal('backupModal');
+  goHome();
+  showToast('Startdaten wiederhergestellt.');
+}
+
+render();
+</script>
+</body>
+</html>
