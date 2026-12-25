@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3B7A2A">
+<link rel="manifest" href="./manifest.json">
+<title>Deutz-Fahr Service</title>
+<style>
+  :root {
+    --green: #3B7A2A;
+    --dark: #255219;
+    --light: #E8F3E5;
+    --bg: #F2F4F2;
+    --card: #FFFFFF;
+    --text: #1A1F1A;
+    --muted: #5C665C;
+    --border: #D6DDD6;
+    --red: #C62828;
+    --red-bg: #FFEBEE;
+    --orange: #EF6C00;
+    --orange-bg: #FFF3E0;
+    --ok: #2E7D32;
+    --ok-bg: #E8F5E9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 40px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--green), var(--dark));
+    color: #fff;
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .h-left { display: flex; align-items: center; gap: 10px; }
+  .btn-top {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
+  .overdue-box {
+    background: var(--red-bg);
+    border: 2px solid var(--red);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+  .overdue-head { color: var(--red); font-weight: 800; margin-bottom: 8px; }
+  .overdue-row {
+    background: #fff;
+    border-left: 4px solid var(--red);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .overdue-row:last-child { margin-bottom: 0; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 560px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .t-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+    border: 2px solid transparent;
+    cursor: pointer;
+  }
+  .t-card.due { border-color: var(--red); }
+  .svg-box {
+    background: var(--light);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    position: relative;
+    margin-bottom: 10px;
+  }
+  .pill {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 99px;
+    color: #fff;
+  }
+  .pill-red { background: var(--red); }
+  .pill-ok { background: var(--ok); }
+  .bh-bar {
+    background: #F5F7F5;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 800;
+    margin-top: 10px;
+  }
+  .hero {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .bh-edit { display: flex; gap: 8px; margin-top: 12px; }
+  .bh-edit input {
+    flex: 1;
+    font-size: 1.15rem;
+    font-weight: 700;
+    padding: 10px;
+    border: 2px solid var(--green);
+    border-radius: 10px;
+    width: 100%;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: #E2E7E2;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 10px 4px;
+    font-weight: 700;
+    border-radius: 9px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab.active { background: #fff; color: var(--dark); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-gray { background: #E6EAE6; color: var(--text); }
+  .btn-red { background: var(--red-bg); color: var(--red); }
+  .btn-sm { padding: 7px 10px; font-size: 0.84rem; }
+  .btn-full { width: 100%; margin-bottom: 12px; }
+  .item {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border-left: 5px solid var(--ok);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .item.overdue { border-left-color: var(--red); }
+  .item.soon { border-left-color: var(--orange); }
+  .item.repair { border-left-color: #455A64; }
+  .item-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .tag { font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .tag-overdue { background: var(--red-bg); color: var(--red); }
+  .tag-soon { background: var(--orange-bg); color: var(--orange); }
+  .tag-ok { background: var(--ok-bg); color: var(--ok); }
+  .parts {
+    background: #F7F9F7;
+    border: 1px dashed #B5C2B5;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 0.85rem;
+    margin: 8px 0;
+    white-space: pre-line;
+  }
+  .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #fff;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .fg { margin-bottom: 12px; }
+  .fg label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+  .fg input, .fg textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.95rem;
+    font-family: inherit;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .m-foot { display: flex; gap: 10px; margin-top: 14px; }
+  .m-foot .btn { flex: 1; }
+  .empty { text-align: center; padding: 24px; background: #fff; border-radius: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-left">
+    <button id="backBtn" class="btn-top" style="display:none" onclick="goHome()">← Hof</button>
+    <div>
+      <div id="hTitle" style="font-weight:800; font-size:1.1rem;">Deutz-Fahr Service</div>
+      <div id="hSub" style="font-size:0.78rem; opacity:0.9;">Offline-Werkstattbuch</div>
+    </div>
+  </div>
+  <button class="btn-top" onclick="openM('backupM')">💾 Backup</button>
+</header>
+
+<div class="wrap" id="app"></div>
+
+<div class="modal-bg" id="doneM"><div class="modal">
+  <h3 style="margin-top:0">✅ Wartung abhaken</h3>
+  <p id="doneName" style="font-weight:700"></p>
+  <div class="row2">
+    <div class="fg"><label>Erledigt bei BH</label><input type="number" id="doneBh"></div>
+    <div class="fg"><label>Datum</label><input type="date" id="doneDate"></div>
+  </div>
+  <div class="fg"><label>Notiz (optional)</label><textarea id="doneNote" rows="2"></textarea></div>
+  <div class="m-foot">
+    <button class="btn btn-gray" onclick="closeM('doneM')">Abbrechen</button>
+    <button class="btn btn-green" onclick="confirmDone()">Speichern</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="taskM"><div class="modal">
+  <h3 id="taskMTitle" style="margin-top:0">Wartungsaufgabe</h3>
+  <div class="fg"><label>Bezeichnung *</label><input type="text" id="tName"></div>
+  <div class="row2">
+    <div class="fg"><label>Intervall BH</label><input type="number" id="tIntBh" placeholder="z. B. 250"></div>
+    <div class="fg"><label>Intervall Monate</label><input type="number" id="tIntMo" placeholder="z. B. 12"></div>
+  </div>
+  <div class="row2">
+    <div class="fg"><label>Zuletzt bei BH</label><input type="number" id="tLastBh"></div>
+    <div class="fg"><label>Zuletzt Datum</label><input type="date" id="tLastDate"></div>
+  </div>
+  <div class="fg"><label>Ersatzteile, Nummern &amp; Füllmengen</label><textarea id="tParts" rows="3"></textarea></div>
+  <div class="m-foot">
+    <button class="btn btn-gray" onclick="closeM('taskM')">Abbrechen</button>
+    <button class="btn btn-green" onclick="saveTask()">Speichern</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="repM"><div class="modal">
+  <h3 id="repMTitle" style="margin-top:0">Reparatur</h3>
+  <div class="fg"><label>Beschreibung *</label><input type="text" id="rTitle"></div>
+  <div class="row2">
+    <div class="fg"><label>Datum</label><input type="date" id="rDate"></div>
+    <div class="fg"><label>Stand BH</label><input type="number" id="rBh"></div>
+  </div>
+  <div class="fg"><label>Kosten in € (optional)</label><input type="number" step="0.01" id="rCost"></div>
+  <div class="fg"><label>Teile / Nummern / Details</label><textarea id="rNotes" rows="3"></textarea></div>
+  <div class="m-foot">
+    <button class="btn btn-gray" onclick="closeM('repM')">Abbrechen</button>
+    <button class="btn btn-green" onclick="saveRep()">Speichern</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="trM"><div class="modal">
+  <h3 style="margin-top:0">Schlepper bearbeiten</h3>
+  <div class="fg"><label>Name *</label><input type="text" id="trName"></div>
+  <div class="row2">
+    <div class="fg"><label>Baujahr</label><input type="number" id="trYear"></div>
+    <div class="fg"><label>Aktuelle BH</label><input type="number" id="trBh"></div>
+  </div>
+  <div class="fg"><label>Notizen / FIN / Kennzeichen</label><textarea id="trNotes" rows="3"></textarea></div>
+  <div class="m-foot">
+    <button class="btn btn-gray" onclick="closeM('trM')">Abbrechen</button>
+    <button class="btn btn-green" onclick="saveTr()">Speichern</button>
+  </div>
+</div></div>
+
+<div class="modal-bg" id="backupM"><div class="modal">
+  <h3 style="margin-top:0">💾 Backup &amp; Handywechsel</h3>
+  <button class="btn btn-green btn-full" onclick="exportJson()">⬇️ Backup (.json) herunterladen</button>
+  <div class="fg">
+    <label>Backup wiederherstellen</label>
+    <input type="file" id="impFile" accept=".json,application/json">
+  </div>
+  <button class="btn btn-gray btn-full" onclick="importJson()">⬆️ Backup einspielen</button>
+  <button class="btn btn-red btn-full btn-sm" onclick="resetAll()">⚠️ Startdaten wiederherstellen</button>
+  <div class="m-foot"><button class="btn btn-gray" onclick="closeM('backupM')">Schließen</button></div>
+</div></div>
+
+<script>
+const KEY = 'deutz_pwa_v1';
+
+function today() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function ago(m) {
+  const d = new Date();
+  d.setMonth(d.getMonth() - m);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function defaults() {
+  return {
+    tractors: [
+      {
+        id: 'k410', name: 'Deutz-Fahr Agrotron K410', year: 2013, bh: 1800, type: 'modern',
+        notes: 'Baujahr 2013',
+        tasks: [
+          { id: 'k1', name: 'Motoröl & Ölfilter wechseln', intervalBh: 500, intervalMonths: 12, lastBh: 1450, lastDate: ago(13), parts: 'Motoröl: 15W-40 / 10W-40 (ca. 11 L)\nFilter: Mann W 950/26' },
+          { id: 'k2', name: 'Kraftstofffilter wechseln', intervalBh: 500, intervalMonths: 12, lastBh: 1450, lastDate: ago(8), parts: 'Hauptfilter: Mann WK 940/20\nVorfilter: Mann WK 842/23 x' },
+          { id: 'k3', name: 'Hauptuntersuchung (TÜV)', intervalBh: null, intervalMonths: 24, lastBh: 1500, lastDate: ago(20), parts: 'HU-Prüfung' }
+        ],
+        repairs: [],
+        history: []
+      },
+      {
+        id: 'x407', name: 'Deutz-Fahr AgroXtra 4.07', year: 1995, bh: 4000, type: 'xtra',
+        notes: 'Freisichthaube, F4L913',
+        tasks: [
+          { id: 'x1', name: 'Motoröl & Ölfilter wechseln', intervalBh: 250, intervalMonths: 12, lastBh: 3820, lastDate: ago(11), parts: 'Motoröl: 15W-40 (ca. 10,5 L)\nFilter: Mann W 940/5' },
+          { id: 'x2', name: 'Kühlrippen & Gebläse reinigen', intervalBh: 250, intervalMonths: 12, lastBh: 3700, lastDate: ago(14), parts: 'Kühlrippen ausblasen, Keilriemen prüfen' },
+          { id: 'x3', name: 'Abschmieren (Vorderachse & Hubwerk)', intervalBh: 50, intervalMonths: 6, lastBh: 3960, lastDate: ago(4), parts: 'Mehrzweckfett EP2' },
+          { id: 'x4', name: 'Hauptuntersuchung (TÜV)', intervalBh: null, intervalMonths: 24, lastBh: 3750, lastDate: ago(15), parts: 'HU-Prüfung' }
+        ],
+        repairs: [],
+        history: []
+      },
+      {
+        id: 'dx310', name: 'Deutz-Fahr DX 3.10 Hinterrad', year: 1988, bh: 8000, type: 'dx',
+        notes: 'Hinterrad, F3L912',
+        tasks: [
+          { id: 'd1', name: 'Motoröl & Ölfilter wechseln', intervalBh: 250, intervalMonths: 12, lastBh: 7800, lastDate: ago(13), parts: 'Motoröl: 15W-40 (ca. 8,5 L)\nFilter: Mann W 940/5' },
+          { id: 'd2', name: 'Ölbadluftfilter reinigen', intervalBh: 250, intervalMonths: 12, lastBh: 7800, lastDate: ago(10), parts: 'Ca. 0,7 L Motoröl 15W-40' },
+          { id: 'd3', name: 'Vorderachse abschmieren', intervalBh: 50, intervalMonths: 6, lastBh: 7970, lastDate: ago(3), parts: 'Mehrzweckfett EP2' },
+          { id: 'd4', name: 'Hauptuntersuchung (TÜV)', intervalBh: null, intervalMonths: 24, lastBh: 7850, lastDate: ago(10), parts: 'HU-Prüfung' }
+        ],
+        repairs: [],
+        history: []
+      }
+    ]
+  };
+}
+
+let state = (function() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return defaults();
+})();
+
+let curId = null;
+let curTab = 'tasks';
+let doneCtx = null;
+let editTId = null;
+let editRId = null;
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function addMonths(ds, m) {
+  const p = ds.split('-');
+  const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12);
+  d.setMonth(d.getMonth() + Number(m));
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function deDate(ds) {
+  if (!ds) return '-';
+  const p = ds.split('-');
+  return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : ds;
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function evalTask(t, bh) {
+  let nextBh = null, remBh = null, nextDate = null, remDays = null;
+  if (t.intervalBh > 0) {
+    nextBh = Number(t.lastBh || 0) + Number(t.intervalBh);
+    remBh = nextBh - Number(bh);
+  }
+  if (t.intervalMonths > 0 && t.lastDate) {
+    nextDate = addMonths(t.lastDate, t.intervalMonths);
+    const p1 = nextDate.split('-'), p2 = today().split('-');
+    const d1 = new Date(Number(p1[0]), Number(p1[1]) - 1, Number(p1[2]), 12);
+    const d2 = new Date(Number(p2[0]), Number(p2[1]) - 1, Number(p2[2]), 12);
+    remDays = Math.round((d1 - d2) / 86400000);
+  }
+  const over = (remBh !== null && remBh <= 0) || (remDays !== null && remDays < 0);
+  const soon = !over && ((remBh !== null && remBh <= 30) || (remDays !== null && remDays <= 30));
+  const status = over ? 'overdue' : (soon ? 'soon' : 'ok');
+  const score = Math.min(remBh !== null ? remBh : 99999, remDays !== null ? remDays : 99999);
+  return { status, nextBh, remBh, nextDate, remDays, score };
+}
+
+function svgTractor(type) {
+  const frontR = type === 'dx' ? 12 : 17;
+  const frontY = type === 'dx' ? 75 : 70;
+  const hood = type === 'modern'
+    ? '<path d="M22 44 L66 34 L66 56 L22 56 Z" fill="#3B7A2A"/>'
+    : type === 'xtra'
+    ? '<path d="M20 49 L66 41 L66 56 L20 56 Z" fill="#3B7A2A"/>'
+    : '<rect x="22" y="38" width="44" height="18" rx="3" fill="#3B7A2A"/>';
+  return '<svg viewBox="0 0 160 95" width="130" height="78">' +
+    '<rect x="66" y="14" width="52" height="38" rx="5" fill="#255219"/>' +
+    '<rect x="72" y="19" width="40" height="25" rx="2" fill="#B9E2F5"/>' +
+    hood +
+    '<rect x="20" y="55" width="100" height="9" rx="2" fill="#1A1F1A"/>' +
+    '<rect x="52" y="22" width="4" height="20" fill="#222"/>' +
+    '<circle cx="104" cy="64" r="24" fill="#222"/><circle cx="104" cy="64" r="11" fill="#DCE3DC"/>' +
+    '<circle cx="36" cy="' + frontY + '" r="' + frontR + '" fill="#222"/><circle cx="36" cy="' + frontY + '" r="' + Math.round(frontR / 2) + '" fill="#DCE3DC"/>' +
+    '</svg>';
+}
+
+function render() {
+  const app = document.getElementById('app');
+  const back = document.getElementById('backBtn');
+  if (!curId) {
+    back.style.display = 'none';
+    document.getElementById('hTitle').textContent = 'Deutz-Fahr Service';
+    document.getElementById('hSub').textContent = 'Offline-Werkstattbuch';
+    renderHome(app);
+  } else {
+    const tr = state.tractors.find(x => x.id === curId);
+    if (!tr) { curId = null; return render(); }
+    back.style.display = 'inline-block';
+    document.getElementById('hTitle').textContent = tr.name.replace('Deutz-Fahr ', '');
+    document.getElementById('hSub').textContent = 'Baujahr ' + tr.year + ' • ' + tr.bh + ' BH';
+    renderDetail(app, tr);
+  }
+}
+
+function renderHome(el) {
+  const overdue = [];
+  state.tractors.forEach(tr => tr.tasks.forEach(t => {
+    const ev = evalTask(t, tr.bh);
+    if (ev.status === 'overdue') overdue.push({ tr, t, ev });
+  }));
+  overdue.sort((a, b) => a.ev.score - b.ev.score);
+  const top3 = overdue.slice(0, 3);
+
+  let html = '';
+  if (top3.length > 0) {
+    html += '<div class="overdue-box"><div class="overdue-head">⚠️ Überfällige Wartungen (' + overdue.length + ')</div>';
+    top3.forEach(x => {
+      const why = [];
+      if (x.ev.remBh !== null && x.ev.remBh <= 0) why.push(Math.abs(x.ev.remBh) + ' BH überfällig');
+      if (x.ev.remDays !== null && x.ev.remDays < 0) why.push(Math.abs(x.ev.remDays) + ' Tage überfällig');
+      html += '<div class="overdue-row" onclick="openTr('' + x.tr.id + '')">' +
+        '<div><b>' + esc(x.t.name) + '</b><div style="font-size:0.82rem;color:var(--muted)">' + esc(x.tr.name) + ' • ' + why.join(' / ') + '</div></div>' +
+        '<b style="color:var(--red)">→</b></div>';
+    });
+    html += '</div>';
+  }
+
+  html += '<div class="grid">';
+  state.tractors.forEach(tr => {
+    const cnt = tr.tasks.filter(t => evalTask(t, tr.bh).status === 'overdue').length;
+    html += '<div class="t-card ' + (cnt > 0 ? 'due' : '') + '" onclick="openTr('' + tr.id + '')">' +
+      '<div class="svg-box">' +
+      '<span class="pill ' + (cnt > 0 ? 'pill-red' : 'pill-ok') + '">' + (cnt > 0 ? cnt + ' fällig' : 'OK') + '</span>' +
+      svgTractor(tr.type) + '</div>' +
+      '<div style="font-weight:800;font-size:1.08rem;color:var(--dark)">' + esc(tr.name) + '</div>' +
+      '<div style="font-size:0.84rem;color:var(--muted)">Baujahr ' + tr.year + '</div>' +
+      '<div class="bh-bar"><span style="color:var(--muted);font-weight:600">Stand:</span><span>' + tr.bh + ' BH</span></div>' +
+      '</div>';
+  });
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+function renderDetail(el, tr) {
+  let html = '<div class="hero">' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">' +
+    '<div><h2 style="margin:0;font-size:1.18rem;color:var(--dark)">' + esc(tr.name) + '</h2>' +
+    '<div style="font-size:0.85rem;color:var(--muted)">Baujahr ' + tr.year + (tr.notes ? ' • ' + esc(tr.notes) : '') + '</div></div>' +
+    '<button class="btn btn-gray btn-sm" onclick="openTrM()">✏️ Daten</button></div>' +
+    '<div class="bh-edit">' +
+    '<input type="number" id="bhIn" value="' + tr.bh + '">' +
+    '<button class="btn btn-green" onclick="saveBh()">BH speichern</button></div>' +
+    '</div>' +
+    '<div class="tabs">' +
+    '<button class="tab ' + (curTab === 'tasks' ? 'active' : '') + '" onclick="setTab('tasks')">🔧 Wartung (' + tr.tasks.length + ')</button>' +
+    '<button class="tab ' + (curTab === 'repairs' ? 'active' : '') + '" onclick="setTab('repairs')">🛠️ Reparatur (' + tr.repairs.length + ')</button>' +
+    '<button class="tab ' + (curTab === 'history' ? 'active' : '') + '" onclick="setTab('history')">📜 Historie (' + tr.history.length + ')</button>' +
+    '</div>';
+
+  if (curTab === 'tasks') {
+    html += '<button class="btn btn-green btn-full" onclick="openTaskM(null)">+ Neue Wartungsaufgabe</button>';
+    if (!tr.tasks.length) html += '<div class="empty">Keine Wartungen vorhanden.</div>';
+    tr.tasks.slice().sort((a, b) => evalTask(a, tr.bh).score - evalTask(b, tr.bh).score).forEach(t => {
+      const ev = evalTask(t, tr.bh);
+      const lbl = ev.status === 'overdue' ? 'ÜBERFÄLLIG' : (ev.status === 'soon' ? 'BALD FÄLLIG' : 'OK');
+      const lines = [];
+      if (ev.nextBh !== null) lines.push('Stunden: <b>' + ev.nextBh + ' BH</b> (' + (ev.remBh <= 0 ? Math.abs(ev.remBh) + ' BH drüber' : 'in ' + ev.remBh + ' BH') + ')');
+      if (ev.nextDate !== null) lines.push('Termin: <b>' + deDate(ev.nextDate) + '</b> (' + (ev.remDays < 0 ? Math.abs(ev.remDays) + ' Tage drüber' : 'in ' + ev.remDays + ' Tagen') + ')');
+      html += '<div class="item ' + ev.status + '">' +
+        '<div class="item-top"><b>' + esc(t.name) + '</b><span class="tag tag-' + ev.status + '">' + lbl + '</span></div>' +
+        '<div style="font-size:0.85rem;color:var(--muted);margin-top:4px">' + lines.join('<br>') + '</div>' +
+        '<div style="font-size:0.78rem;color:var(--muted);margin-top:2px">Zuletzt: ' + deDate(t.lastDate) + ' bei ' + (t.lastBh || 0) + ' BH</div>' +
+        (t.parts ? '<div class="parts">' + esc(t.parts) + '</div>' : '') +
+        '<div class="actions">' +
+        '<button class="btn btn-green btn-sm" onclick="openDoneM('' + t.id + '')">✅ Abhaken</button>' +
+        '<button class="btn btn-gray btn-sm" onclick="openTaskM('' + t.id + '')">✏️ Bearbeiten</button>' +
+        '<button class="btn btn-red btn-sm" onclick="delTask('' + t.id + '')">🗑️</button>' +
+        '</div></div>';
+    });
+  } else if (curTab === 'repairs') {
+    const sum = tr.repairs.reduce((s, r) => s + (Number(r.cost) || 0), 0);
+    html += '<button class="btn btn-green btn-full" onclick="openRepM(null)">+ Reparatur eintragen</button>';
+    if (tr.repairs.length) html += '<div style="text-align:right;font-size:0.85rem;font-weight:700;color:var(--muted);margin-bottom:8px">Summe: ' + sum.toFixed(2).replace('.', ',') + ' €</div>';
+    else html += '<div class="empty">Noch keine Reparaturen notiert.</div>';
+    tr.repairs.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach(r => {
+      html += '<div class="item repair">' +
+        '<div class="item-top"><b>' + esc(r.title) + '</b>' + (r.cost ? '<span class="tag" style="background:#ECEFF1;color:#263238">' + Number(r.cost).toFixed(2).replace('.', ',') + ' €</span>' : '') + '</div>' +
+        '<div style="font-size:0.84rem;color:var(--muted);margin-top:4px">' + deDate(r.date) + ' • ' + (r.bh || '-') + ' BH</div>' +
+        (r.notes ? '<div class="parts">' + esc(r.notes) + '</div>' : '') +
+        '<div class="actions">' +
+        '<button class="btn btn-gray btn-sm" onclick="openRepM('' + r.id + '')">✏️ Bearbeiten</button>' +
+        '<button class="btn btn-red btn-sm" onclick="delRep('' + r.id + '')">🗑️</button>' +
+        '</div></div>';
+    });
+  } else {
+    if (!tr.history.length) html += '<div class="empty">Noch keine Historie vorhanden.</div>';
+    tr.history.forEach(h => {
+      html += '<div class="item">' +
+        '<div class="item-top"><b>✅ ' + esc(h.taskName) + '</b><span style="font-size:0.8rem;color:var(--muted)">' + deDate(h.date) + '</span></div>' +
+        '<div style="font-size:0.84rem;color:var(--muted)">Bei <b>' + h.bh + ' BH</b></div>' +
+        (h.note ? '<div class="parts">' + esc(h.note) + '</div>' : '') +
+        '</div>';
+    });
+  }
+  el.innerHTML = html;
+}
+
+function getTr() { return state.tractors.find(x => x.id === curId); }
+function openTr(id) { curId = id; curTab = 'tasks'; render(); window.scrollTo(0, 0); }
+function goHome() { curId = null; render(); window.scrollTo(0, 0); }
+function setTab(t) { curTab = t; render(); }
+function openM(id) { document.getElementById(id).classList.add('open'); }
+function closeM(id) { document.getElementById(id).classList.remove('open'); }
+
+function saveBh() {
+  const tr = getTr(), v = Number(document.getElementById('bhIn').value);
+  if (tr && v >= 0) { tr.bh = v; save(); render(); }
+}
+
+function openDoneM(tid) {
+  const tr = getTr(), t = tr.tasks.find(x => x.id === tid);
+  doneCtx = { trId: tr.id, tid };
+  document.getElementById('doneName').textContent = t.name;
+  document.getElementById('doneBh').value = tr.bh;
+  document.getElementById('doneDate').value = today();
+  document.getElementById('doneNote').value = '';
+  openM('doneM');
+}
+
+function confirmDone() {
+  const tr = state.tractors.find(x => x.id === doneCtx.trId);
+  const t = tr.tasks.find(x => x.id === doneCtx.tid);
+  const bh = Number(document.getElementById('doneBh').value);
+  const date = document.getElementById('doneDate').value || today();
+  const note = document.getElementById('doneNote').value.trim();
+  if (bh > tr.bh) tr.bh = bh;
+  t.lastBh = bh;
+  t.lastDate = date;
+  tr.history.unshift({ taskName: t.name, bh, date, note });
+  save(); closeM('doneM'); render();
+}
+
+function openTaskM(tid) {
+  const tr = getTr(); editTId = tid;
+  if (tid) {
+    const t = tr.tasks.find(x => x.id === tid);
+    document.getElementById('taskMTitle').textContent = 'Wartung bearbeiten';
+    document.getElementById('tName').value = t.name;
+    document.getElementById('tIntBh').value = t.intervalBh || '';
+    document.getElementById('tIntMo').value = t.intervalMonths || '';
+    document.getElementById('tLastBh').value = t.lastBh == null ? tr.bh : t.lastBh;
+    document.getElementById('tLastDate').value = t.lastDate || today();
+    document.getElementById('tParts').value = t.parts || '';
+  } else {
+    document.getElementById('taskMTitle').textContent = 'Neue Wartung';
+    document.getElementById('tName').value = '';
+    document.getElementById('tIntBh').value = 250;
+    document.getElementById('tIntMo').value = 12;
+    document.getElementById('tLastBh').value = tr.bh;
+    document.getElementById('tLastDate').value = today();
+    document.getElementById('tParts').value = '';
+  }
+  openM('taskM');
+}
+
+function saveTask() {
+  const tr = getTr(), name = document.getElementById('tName').value.trim();
+  if (!name) return;
+  const obj = {
+    name,
+    intervalBh: document.getElementById('tIntBh').value ? Number(document.getElementById('tIntBh').value) : null,
+    intervalMonths: document.getElementById('tIntMo').value ? Number(document.getElementById('tIntMo').value) : null,
+    lastBh: Number(document.getElementById('tLastBh').value) || 0,
+    lastDate: document.getElementById('tLastDate').value || today(),
+    parts: document.getElementById('tParts').value.trim()
+  };
+  if (editTId) Object.assign(tr.tasks.find(x => x.id === editTId), obj);
+  else tr.tasks.push(Object.assign({ id: 't_' + Date.now() }, obj));
+  save(); closeM('taskM'); render();
+}
+
+function delTask(tid) {
+  if (!confirm('Wartung löschen?')) return;
+  const tr = getTr(); tr.tasks = tr.tasks.filter(x => x.id !== tid); save(); render();
+}
+
+function openRepM(rid) {
+  const tr = getTr(); editRId = rid;
+  if (rid) {
+    const r = tr.repairs.find(x => x.id === rid);
+    document.getElementById('repMTitle').textContent = 'Reparatur bearbeiten';
+    document.getElementById('rTitle').value = r.title;
+    document.getElementById('rDate').value = r.date || today();
+    document.getElementById('rBh').value = r.bh == null ? tr.bh : r.bh;
+    document.getElementById('rCost').value = r.cost || '';
+    document.getElementById('rNotes').value = r.notes || '';
+  } else {
+    document.getElementById('repMTitle').textContent = 'Reparatur eintragen';
+    document.getElementById('rTitle').value = '';
+    document.getElementById('rDate').value = today();
+    document.getElementById('rBh').value = tr.bh;
+    document.getElementById('rCost').value = '';
+    document.getElementById('rNotes').value = '';
+  }
+  openM('repM');
+}
+
+function saveRep() {
+  const tr = getTr(), title = document.getElementById('rTitle').value.trim();
+  if (!title) return;
+  const obj = {
+    title,
+    date: document.getElementById('rDate').value || today(),
+    bh: Number(document.getElementById('rBh').value) || tr.bh,
+    cost: document.getElementById('rCost').value ? Number(document.getElementById('rCost').value) : null,
+    notes: document.getElementById('rNotes').value.trim()
+  };
+  if (editRId) Object.assign(tr.repairs.find(x => x.id === editRId), obj);
+  else tr.repairs.unshift(Object.assign({ id: 'r_' + Date.now() }, obj));
+  save(); closeM('repM'); render();
+}
+
+function delRep(rid) {
+  if (!confirm('Eintrag löschen?')) return;
+  const tr = getTr(); tr.repairs = tr.repairs.filter(x => x.id !== rid); save(); render();
+}
+
+function openTrM() {
+  const tr = getTr();
+  document.getElementById('trName').value = tr.name;
+  document.getElementById('trYear').value = tr.year;
+  document.getElementById('trBh').value = tr.bh;
+  document.getElementById('trNotes').value = tr.notes || '';
+  openM('trM');
+}
+
+function saveTr() {
+  const tr = getTr(), name = document.getElementById('trName').value.trim();
+  if (!name) return;
+  tr.name = name;
+  tr.year = Number(document.getElementById('trYear').value) || tr.year;
+  tr.bh = Number(document.getElementById('trBh').value) || tr.bh;
+  tr.notes = document.getElementById('trNotes').value.trim();
+  save(); closeM('trM'); render();
+}
+
+function exportJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'deutz-backup-' + today() + '.json';
+  a.click();
+}
+
+function importJson() {
+  const f = document.getElementById('impFile').files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = function(e) {
+    try {
+      const p = JSON.parse(e.target.result);
+      if (p && Array.isArray(p.tractors)) { state = p; save(); closeM('backupM'); goHome(); }
+    } catch (err) { alert('Ungültige Backup-Datei'); }
+  };
+  r.readAsText(f);
+}
+
+function resetAll() {
+  if (!confirm('Alle Daten auf Startwerte zurücksetzen?')) return;
+  state = defaults(); save(); closeM('backupM'); goHome();
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(function() {});
+}
+
+render();
+</script>
+</body>
+</html>
