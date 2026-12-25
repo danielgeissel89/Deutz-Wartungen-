@@ -1,4 +1,4 @@
-const CACHE_NAME = 'deutz-service-v1';
+const CACHE_NAME = 'deutz-service-v3';
 const FILES = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
